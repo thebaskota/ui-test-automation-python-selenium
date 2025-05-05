@@ -1,0 +1,6 @@
+boto3==1.38.8
+pytest==8.3.5
+selenium==4.31.0
+webdriver-manager==4.0.2
+pytest-xdist==3.6.1
+allure-pytest==2.14.1
