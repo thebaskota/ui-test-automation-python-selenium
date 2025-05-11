@@ -12,8 +12,6 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
 
-@pytest.mark.skip()
-@pytest.mark.usefixtures("loading_configs")
 class TestLandingPage:
     """
     This contains the tests for landing page

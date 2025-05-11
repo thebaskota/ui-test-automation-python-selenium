@@ -10,7 +10,6 @@ class SidebarLocators():
     INTERACTIONS_SECTION_HEADER = ("xpath", "//div[contains(@class,accordion)]//div[contains(text(), 'Interactions')]", "Interactions Section Header")
     BOOK_STORE_SECTION_HEADER = ("xpath", "//div[contains(@class,accordion)]//div[contains(text(), 'Book Store Application')]", "Book Store Section Header")
     # Elements Section
-    TEXT_BOX_MENU = ("xpath", "//span[contains(text(), 'Text Box')]", "Elements Card")
     TEXT_BOX_MENU = ("xpath", "//span[contains(text(), 'Text Box')]", "Text Box Menu")
     CHECK_BOX_MENU = ("xpath", "//span[contains(text(), 'Check Box')]", "Check Box Menu")
     RADIO_BUTTON_MENU = ("xpath", "//span[contains(text(), 'Radio Button')]", "Radio Button Menu")

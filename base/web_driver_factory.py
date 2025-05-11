@@ -64,6 +64,8 @@ class WebDriverFactory:
         if self.is_headless:
             options.add_argument('--headless')
             options.add_argument('--window-size=1920,1080')
+            options.add_argument('--no-sandbox')
+            options.add_argument('--disable-gpu')
 
         # For cloud providers like BrowserStack/Sauce Labs:
         # return webdriver.Remote(
@@ -88,7 +90,7 @@ class WebDriverFactory:
                     f"{'(headless)' if self.is_headless else ''}")
         
         try:
-            if TEST_RUN_ON_SERVER == 'true':
+            if TEST_RUN_ON_SERVER:
                 return self._get_remote_webdriver()
 
             if self.browser == "firefox":

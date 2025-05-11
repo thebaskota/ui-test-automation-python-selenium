@@ -5,7 +5,6 @@ import pytest
 
 from base.selenium_wrapper import SeleniumWrapper
 from base.web_driver_factory import WebDriverFactory
-from pages.demoqa.landing_page import LandingPage
 from utils.logger import get_logger
 from utils.status_tracker import StatusTracker
 
@@ -25,7 +24,7 @@ from selenium.common.exceptions import (
     ElementNotInteractableException
 )
 
-
+@pytest.mark.skip
 class TestClassName:
     """
     This contains the tests for 

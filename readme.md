@@ -125,20 +125,62 @@ def test_login():
   - Locators: Centralized for reusability.  
 - **Dynamic Locators**: Generate locators with variables.  
 - **Easy Scaling**: Add new pages without duplicating code.  
+---
+Here’s a polished `README.md` section for setting up and running tests with Python, Selenium, and Allure reports, including prerequisites:
 
 ---
 
-## **Setup**
-1. Install dependencies:
+## **Setup & Test Execution**
+
+### **Prerequisites**
+1. **Install Python** (v3.9+ recommended):  
+   Download and install Python from [python.org](https://www.python.org/downloads/). Verify installation:
    ```bash
-   pip install selenium pytest
+   python --version
    ```
-2. Run tests:
+
+2. **Install Java** (Required for Allure):  
+   Download Java JDK from [Oracle](https://www.oracle.com/java/technologies/javase-jdk11-downloads.html) or use OpenJDK. Verify installation:
    ```bash
-   pytest tests/ --browser=chrome
+   java -version
+   ```
+
+3. **Install Allure Commandline**:  
+   Follow the [official Allure installation guide](https://docs.qameta.io/allure/#_installing_a_commandline) for your OS.  
+   Verify installation:
+   ```bash
+   allure --version
    ```
 
 ---
+
+### **Project Setup**
+1. **Create and activate a virtual environment** (recommended):
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # Linux/Mac
+   venv\Scripts\activate     # Windows
+   ```
+
+2. **Install dependencies** from `requirements.txt`:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+---
+
+### **Running Tests**
+1. **Execute tests with Pytest** and generate Allure results:
+   ```bash
+   pytest tests/ --alluredir=reports
+   ```
+
+2. **View Allure Report** (auto-opens in browser):
+   ```bash
+   allure serve reports
+   ```
+
+--- 
 
 ## **FAQ**
 **Q: Why separate `SeleniumWrapper` and `BasePage`?**  
@@ -158,11 +200,9 @@ A: To reuse Selenium methods in non-page classes (e.g., utilities).
 
 --- 
 
-This structure ensures **maintainability** and **scalability** while keeping the codebase intuitive. For detailed examples, see the `examples/` directory.
-
----
-
 Test sites used - 
 
 https://the-internet.herokuapp.com
 https://demoqa.com
+
+---
