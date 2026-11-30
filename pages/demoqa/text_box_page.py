@@ -53,22 +53,8 @@ class TextBoxPage(DemoQABase):
         return self
     
     def is_at(self):
-        """Verifies the current page is the Text Box Page by checking:
-        1. Unique header element is present
-        2. Page title matches expected title
-        3. URL matches expected URL
-        
-        Returns:
-            bool: True if all checks pass, False otherwise.
-        """
-        checks = {
-            "text_box_title_visible": self.is_element_present(self.TEXT_BOX_TITLE),
-            "title_match": self.get_title() == self.page_title,
-            "url_match": self.get_current_url() == self.url
-        }
-        if not all(checks.values()):
-            self.log.debug(f"Page verification failed: {checks}")
-        return all(checks.values())
+        """Check the Text Box heading, browser title, and URL."""
+        return self._matches_page(self.TEXT_BOX_TITLE, self.page_title, self.url)
     
     def submit_text(self, fullname: str, email:str, current_address: str, permanent_address: str):
         self.type(self.FULL_NAME, fullname)
@@ -78,19 +64,23 @@ class TextBoxPage(DemoQABase):
         self.click(self.SUBMIT)
     
     def check_output(self, fullname: str, email:str, current_address: str, permanent_address: str):
-        fullname_output = self.get_text(self.FULL_NAME_OUTPUT)
-        email_output = self.get_text(self.EMAIL_OUTPUT)
-        current_address_output = self.get_text(self.CURRENT_ADDRESS_OUTPUT)
-        permanent_address_output = self.get_text(self.PERMANENT_ADDRESS_OUTPUT)
-        checks = {
-            "fullname_output": fullname_output.split(":", 1)[-1].strip() == fullname,
-            "email_output": email_output.split(":", 1)[-1].strip() == email,
-            "current_address_output": current_address_output.split(":", 1)[-1].strip() == current_address,
-            "permanent_address_output": permanent_address_output.split(":", 1)[-1].strip() == permanent_address,
-        }
-        if not all(checks.values()):
-            self.log.debug(f"Output verification failed: {checks}")
-        return all(checks.values())
-
-    
-    
+        expected_fields = (
+            (self.FULL_NAME_OUTPUT, fullname),
+            (self.EMAIL_OUTPUT, email),
+            (self.CURRENT_ADDRESS_OUTPUT, current_address),
+            (self.PERMANENT_ADDRESS_OUTPUT, permanent_address),
+        )
+        checks = []
+        for locator, expected in expected_fields:
+            strategy, selector, description = locator
+            output = self.get_text(locator)
+            if output is None:
+                self.log.error(
+                    "%s unavailable: expected %r from %s %r, got no readable text",
+                    description, expected, strategy, selector,
+                )
+                checks.append(False)
+                continue
+            actual = output.split(":", 1)[-1].strip()
+            checks.append(self._check_value(description, expected, actual))
+        return all(checks)

@@ -44,22 +44,8 @@ class LandingPage(DemoQABase):
         return self
     
     def is_at(self):
-        """Verifies the current page is the Landing Page by checking:
-        1. Unique header element is present
-        2. Page title matches expected title
-        3. URL matches expected URL
-        
-        Returns:
-            bool: True if all checks pass, False otherwise.
-        """
-        checks = {
-        "elements_card_visible": self.is_element_present(self.CARD_ELEMENTS),
-        "title_match": self.get_title() == self.page_title,
-        "url_match": self.get_current_url() == self.base_url
-        }
-        if not all(checks.values()):
-            self.log.debug(f"Page verification failed: {checks}")
-        return all(checks.values())
+        """Check the Elements card, browser title, and URL."""
+        return self._matches_page(self.CARD_ELEMENTS, self.page_title, self.base_url)
     
     def _click_card(self, card_locator):
         """Shared click logic with explicit wait, can be modified later"""
