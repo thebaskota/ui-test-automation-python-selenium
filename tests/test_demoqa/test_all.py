@@ -26,7 +26,6 @@ class TestALL:
 
     @allure.description("Selecting Home checks the control and lists Home in the results")
     @allure.severity(allure.severity_level.CRITICAL)
-    @pytest.mark.smoke
     def test_check_box(self):
         self.driver.get("https://demoqa.com/checkbox")
         home_selector = "[role='checkbox'][aria-label='Select Home']"
@@ -54,7 +53,6 @@ class TestALL:
 
     @allure.description("Yes becomes selected and appears in the result, while No is disabled")
     @allure.severity(allure.severity_level.CRITICAL)
-    @pytest.mark.smoke
     def test_radio_button(self):
         self.driver.get("https://demoqa.com/radio-button")
         yes_label = self.wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "label[for='yesRadio']")))
@@ -78,7 +76,6 @@ class TestALL:
     
     @allure.description("The first shadow slot is visible and displays its assigned text")
     @allure.severity(allure.severity_level.CRITICAL)
-    @pytest.mark.smoke
     def test_shadow_dom(self):
         self.driver.get("https://the-internet.herokuapp.com/shadowdom")
         host = self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "my-paragraph")))

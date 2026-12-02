@@ -45,7 +45,6 @@ class TestElementsPage:
 
     @allure.description("An invalid email is flagged and the Text Box form produces no results")
     @allure.severity(allure.severity_level.CRITICAL)
-    @pytest.mark.smoke
     def test_text_box_rejects_invalid_email(self, text_box_page):
         with allure.step('Submitting a malformed email'):
             text_box_page.submit_text(
