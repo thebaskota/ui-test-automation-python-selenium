@@ -1,4 +1,7 @@
+import allure
 import pytest
+
+from base.web_driver_factory import WebDriverFactory
 from testdata.settings.config import SettingsUpdaterLogger
 from utils.logger import get_logger
 
@@ -10,3 +13,13 @@ def loading_configs():
 
     yield
     logger.info("Running session level tearDown")
+
+
+@pytest.fixture
+def browser():
+    driver = WebDriverFactory("chrome").get_webdriver_instance()
+    try:
+        yield driver
+    finally:
+        with allure.step("Closing Chrome"):
+            driver.quit()
