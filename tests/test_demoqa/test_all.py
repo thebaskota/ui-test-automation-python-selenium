@@ -1,27 +1,21 @@
-import time
-
 import allure
 import pytest
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 from base.web_driver_factory import WebDriverFactory
-from elements.demoqa.sidebar import SideBar
-from pages.demoqa.landing_page import LandingPage
-from pages.demoqa.text_box_page import TextBoxPage
-from pages.locators.sidebar_locators import SidebarLocators
 from utils.logger import get_logger
 from utils.status_tracker import StatusTracker
 
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.by import By
 
 class TestALL:
-    """
-    This contains the tests for Elements page
-    """
+    """Browser checks for selection controls and Shadow DOM content."""
+
     @pytest.fixture(autouse=True)
     def class_setup(self):
         self.driver = WebDriverFactory("chrome").get_webdriver_instance()
+        self.wait = WebDriverWait(self.driver, 20)
         self.log = get_logger(self.__class__.__name__)
         self.status_tracker = StatusTracker(self.driver)
 
@@ -30,71 +24,72 @@ class TestALL:
             self.driver.quit()
             self.log.info("<-------------------- Test Complete--------------------->")
 
-    @allure.description("validates whether Check Box Page is Working")
+    @allure.description("Selecting Home checks the control and lists Home in the results")
     @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.smoke
     def test_check_box(self):
-        self.log.info("::: test_check_box")
-        landing_page = LandingPage(self.driver)
         self.driver.get("https://demoqa.com/checkbox")
-        home = ("css", "[role='checkbox'][aria-label='Select Home']", "Home Check Box")
-        home_ele = landing_page.explicitly_wait(home)
-        self.log.info(f"{home_ele.get_attribute("class")}")
-        home_ele.click()
-        home_ele = landing_page.explicitly_wait(home)
-        self.log.info(f"{home_ele.get_attribute("class")}")
+        home_selector = "[role='checkbox'][aria-label='Select Home']"
+        home = self.wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, home_selector)))
+        initial_state = home.get_dom_attribute("aria-checked")
+        self.status_tracker.assert_true(
+            initial_state == "false",
+            f"Expected Home to start unchecked (aria-checked='false'), got {initial_state!r}",
+        )
 
-        self.status_tracker.assert_final("test_login_with_valid_credentials")
+        home.click()
+        self.wait.until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, f"{home_selector}[aria-checked='true']")),
+            message="Expected Home to become checked (aria-checked='true') after clicking it",
+        )
+        results = self.wait.until(
+            EC.visibility_of_all_elements_located((By.CSS_SELECTOR, "#result .text-success")),
+            message="Expected visible selected items after checking Home",
+        )
+        selected_items = [result.text for result in results]
+        self.status_tracker.assert_true(
+            "home" in selected_items,
+            f"Expected 'home' in the selected results, got {selected_items!r}",
+        )
 
-    @allure.description("validates whether Check Box Page is Working")
+    @allure.description("Yes becomes selected and appears in the result, while No is disabled")
     @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.smoke
     def test_radio_button(self):
-        self.log.info("::: test_radio_button")
-        landing_page = LandingPage(self.driver)
         self.driver.get("https://demoqa.com/radio-button")
-        yes = ("css", "label[for='yesRadio']", "Yes Radio Button")
-        yes_ele = landing_page.explicitly_wait(yes)
-        self.log.info(f"{yes_ele.get_attribute("class")}")
-        yes_ele.click()
-        yes_ele = landing_page.explicitly_wait(yes)
-        self.log.info(f"{yes_ele.get_attribute("class")}")
+        yes_label = self.wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "label[for='yesRadio']")))
+        yes_label.click()
+        self.wait.until(
+            EC.element_located_to_be_selected((By.ID, "yesRadio")),
+            message="Expected the Yes radio input to be selected after clicking its label",
+        )
+        result = self.wait.until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, ".text-success")),
+            message="Expected a visible radio selection result",
+        )
+        result_text = result.text
+        self.status_tracker.assert_true(
+            result_text == "Yes",
+            f"Expected the radio result 'Yes', got {result_text!r}",
+        )
 
-        no = ("css", "label[for='noRadio']", "No Radio Button")
-        no_ele = landing_page.explicitly_wait(no)
-        self.log.info(f"{no_ele.get_attribute("class")}")
-        no_ele.click()
-        no_ele = landing_page.explicitly_wait(no)
-        self.log.info(f"{no_ele.get_attribute("class")}")
-
-        self.status_tracker.assert_final("test_login_with_valid_credentials")
+        no_radio = self.driver.find_element(By.ID, "noRadio")
+        self.status_tracker.assert_false(no_radio.is_enabled(), "Expected the No radio input to be disabled")
     
-    @allure.description("validates Shadow dom")
+    @allure.description("The first shadow slot is visible and displays its assigned text")
     @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.smoke
     def test_shadow_dom(self):
-        self.log.info("::: test_shadow_dom")
-        landing_page = LandingPage(self.driver)
         self.driver.get("https://the-internet.herokuapp.com/shadowdom")
-        paragraph = ("css", "my-paragraph", "My Paragraph")
-        paragraph_ele = landing_page.explicitly_wait(paragraph)
-        self.log.info(paragraph_ele.location)
-        # Expand the shadow root
-        shadow_root = self.driver.execute_script("return arguments[0].shadowRoot", paragraph_ele)
-        self.log.info(shadow_root)
-        
-        # Verify content inside shadow DOM
-        slot_content = shadow_root.find_element(By.CSS_SELECTOR, "slot")
-        self.log.info(slot_content.is_displayed())
-        self.log.info(slot_content.get_attribute("textContent"))
+        host = self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "my-paragraph")))
+        slot = host.shadow_root.find_element(By.CSS_SELECTOR, "slot[name='my-text']")
+        self.status_tracker.assert_true(slot.is_displayed(), "Expected the 'my-text' slot to be visible")
 
-        # Get the slotted content from light DOM
-        slotted_content = self.driver.find_elements(
-            By.CSS_SELECTOR, 
-            "my-paragraph > ul[slot='my-text'] li"
+        assigned_text = self.driver.execute_script(
+            "return arguments[0].assignedElements().map(element => element.innerText);", slot,
         )
-        self.log.info(slotted_content[0].text)
-
-        self.status_tracker.assert_final("test_shadow_dom")
-
-    
+        expected_text = ["Let's have some different text!"]
+        self.status_tracker.assert_true(
+            assigned_text == expected_text,
+            f"Expected assigned slot text {expected_text!r}, got {assigned_text!r}",
+        )
