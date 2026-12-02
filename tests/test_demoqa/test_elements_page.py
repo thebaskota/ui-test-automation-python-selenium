@@ -1,30 +1,18 @@
 import allure
 import pytest
 
-from base.web_driver_factory import WebDriverFactory
 from pages.demoqa.text_box_page import TextBoxPage
-from utils.logger import get_logger
 from utils.status_tracker import StatusTracker
 
 
 class TestElementsPage:
     """Browser checks for successful and invalid Text Box submissions."""
 
-    @pytest.fixture(autouse=True)
-    def class_setup(self):
-        self.driver = WebDriverFactory("chrome").get_webdriver_instance()
-        self.log = get_logger(self.__class__.__name__)
-        self.status_tracker = StatusTracker(self.driver)
-
-        yield
-        with allure.step('Cleaning up test resources'):
-            self.driver.quit()
-            self.log.info("<-------------------- Test Complete--------------------->")
-    
     @pytest.fixture
-    def text_box_page(self):
+    def text_box_page(self, browser):
+        self.status_tracker = StatusTracker(browser)
         with allure.step('Opening the DemoQA Text Box page'):
-            page = TextBoxPage(self.driver).open()
+            page = TextBoxPage(browser).open()
             self.status_tracker.assert_true(page.is_at(), "Navigation to Text Box Page Check")
         return page
 

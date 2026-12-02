@@ -1,208 +1,60 @@
-# Selenium Test Automation Framework
+# Python Selenium UI Test Automation
 
-A modular, scalable framework using Python, Selenium, and the Page Object Model (POM) pattern.
+Browser tests written with Python, pytest, and Selenium WebDriver. The suite covers navigation, form submission and validation, selection controls, and Shadow DOM content on two public practice sites. [DemoQA](https://demoqa.com/) · [The Internet](https://the-internet.herokuapp.com/)
 
-## **Project Structure**
+## Quick start
+
+Install Python 3.12 and Google Chrome. The setup was verified on macOS. The tests need internet access to reach the demo sites, and the first run may download a matching ChromeDriver.
+
 ```bash
-📦framework/
-├── 📂base/                      # Core framework components
-│   ├── base_page.py            # High-level page interactions
-│   ├── selenium_wrapper.py     # Enhanced Selenium methods
-│   └── web_driver_factory.py   # Driver setup (local/remote)
-│
-├── 📂pages/                    # Page Object Classes
-│   ├── login_page.py           # Example: LoginPage
-│   ├── home_page.py            # Example: HomePage
-│   └── ...                     # Other pages
-│
-├── 📂locators/                 # Locator definitions
-│   ├── common.py               # Shared locators (e.g., header/footer)
-│   └── dynamic.py             # Locators with variables
-│
-├── 📂tests/                    # Test scripts
-│   ├── test_login.py
-│   └── ...
-│
-└── 📂utils/                    # Helpers
-    ├── logger.py               # Custom logging
-    └── config_reader.py        # Environment configs
+git clone https://github.com/thebaskota/ui-test-automation-python-selenium.git
+cd ui-test-automation-python-selenium
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest -m smoke --headless --strict-markers
 ```
 
----
+The smoke run checks Elements navigation and valid Text Box submission. Expect **2 passed, 1 skipped, 4 deselected**. The skipped case is a test template.
 
-## **1. Core Components**
-### **`base/selenium_wrapper.py`**
-Wraps Selenium methods with built-in waits and logging:
-```python
-class SeleniumWrapper:
-    def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 10)
+Run all six active tests with `python -m pytest --headless --strict-markers`. For interactive debugging, run `python -m pytest -m smoke` to open Chrome.
 
-    def click(self, locator):
-        """Clicks an element after ensuring it's clickable."""
-        self.wait.until(EC.element_to_be_clickable(locator)).click()
+## What the tests cover
+
+| Scenario | Run | Expected behavior |
+| --- | --- | --- |
+| [Elements navigation](tests/test_demoqa/test_ladingpage.py) | Smoke | Clicking the Elements card opens `/elements` and the Text Box menu is visible. |
+| [Valid Text Box submission](tests/test_demoqa/test_elements_page.py) | Smoke | The output displays the submitted name, email, and both addresses. |
+| [Invalid Text Box email](tests/test_demoqa/test_elements_page.py) | Full suite | The email field is flagged and the form produces no visible output. |
+| [Home checkbox](tests/test_demoqa/test_check_box.py) | Full suite | Home changes from unchecked to checked and appears in the results. |
+| [Radio button](tests/test_demoqa/test_radio_button.py) | Full suite | Yes becomes selected and appears in the result. No is disabled. |
+| [Shadow DOM](tests/test_internet_app/test_shadow_dom.py) | Full suite | The named slot is visible and contains the expected assigned text. |
+
+## How the suite is organized
+
+- The function-scoped `browser` fixture creates a Chrome session for each active test and quits it at teardown. [Browser fixture](tests/conftest.py) · [WebDriver factory](base/web_driver_factory.py)
+- Site settings supply the base URLs. Page objects own the routes, locators, and browser actions. [Site settings accessors](testdata/ui_testdata.py) · [DemoQA page objects](pages/demoqa/) · [The Internet page objects](pages/internet_app/)
+- The Text Box smoke test compares all four inputs with the visible output. The page object waits for each result and logs the expected and observed values when they differ. [Text Box smoke test](tests/test_demoqa/test_elements_page.py) · [Text Box page object](pages/demoqa/text_box_page.py)
+
+## Optional reports
+
+Add either or both report flags to save results from a run.
+
+```bash
+python -m pytest -m smoke --headless --strict-markers \
+  --junitxml=artifacts/junit.xml \
+  --alluredir=artifacts/allure-results
 ```
 
-### **`base/web_driver_factory.py`**
-Handles driver instantiation:
-```python
-class WebDriverFactory:
-    @staticmethod
-    def get_driver(browser="chrome"):
-        if browser == "chrome":
-            return webdriver.Chrome()
-        # Add other browsers (Firefox, Edge)
+- `artifacts/junit.xml` records outcomes and timings for CI tools. [Pytest JUnit XML documentation](https://docs.pytest.org/en/stable/how-to/output.html#creating-junitxml-format-files)
+- `artifacts/allure-results/` contains test steps and any screenshots captured by failed `StatusTracker` assertions. [Status tracker](utils/status_tracker.py)
+
+To view the Allure results as an HTML report, run the command below with the optional Allure 2 CLI installed. Use a fresh results directory for each report or add `--clean-alluredir` to clear previous results before a run. [Allure pytest documentation](https://allurereport.org/docs/pytest/)
+
+```bash
+allure serve artifacts/allure-results
 ```
 
-### **`base/base_page.py`**
-Inherits `SeleniumWrapper` for page-specific workflows:
-```python
-class BasePage(SeleniumWrapper):
-    def __init__(self, driver):
-        super().__init__(driver)
-```
+## License
 
----
-
-## **2. Locators**
-### **Page-Specific Locators**
-Defined directly in page classes:
-```python
-# pages/login_page.py
-class LoginPage(BasePage):
-    USERNAME = (By.ID, "username", "Username Field")
-    PASSWORD = (By.ID, "password", "Password Field")
-```
-
-### **Shared Locators**
-Stored in `locators/common.py`:
-```python
-# locators/common.py
-HEADER = (By.TAG_NAME, "header", "Global Header")
-```
-
-### **Dynamic Locators**
-Generated at runtime in `locators/dynamic.py`:
-```python
-# locators/dynamic.py
-def button_by_text(text):
-    return (By.XPATH, f"//button[text()='{text}']", f"Button: {text}")
-```
-
----
-
-## **3. Usage Examples**
-### **Page Object Class**
-```python
-# pages/login_page.py
-from base.base_page import BasePage
-from locators.common import HEADER
-
-class LoginPage(BasePage):
-    USERNAME = (By.ID, "username", "Username Field")
-
-    def login(self, username, password):
-        self.type(self.USERNAME, username)
-        self.click(HEADER)  # Reused from common.py
-```
-
-### **Test Script**
-```python
-# tests/test_login.py
-def test_login():
-    driver = WebDriverFactory.get_driver()
-    login_page = LoginPage(driver)
-    login_page.login("user", "pass")
-```
-
----
-
-## **4. Key Features**
-- **Separation of Concerns**:  
-  - `SeleniumWrapper`: Low-level browser interactions.  
-  - `BasePage`: Page workflows.  
-  - Locators: Centralized for reusability.  
-- **Dynamic Locators**: Generate locators with variables.  
-- **Easy Scaling**: Add new pages without duplicating code.  
----
-Here’s a polished `README.md` section for setting up and running tests with Python, Selenium, and Allure reports, including prerequisites:
-
----
-
-## **Setup & Test Execution**
-
-### **Prerequisites**
-1. **Install Python** (v3.9+ recommended):  
-   Download and install Python from [python.org](https://www.python.org/downloads/). Verify installation:
-   ```bash
-   python --version
-   ```
-
-2. **Install Java** (Required for Allure):  
-   Download Java JDK from [Oracle](https://www.oracle.com/java/technologies/javase-jdk11-downloads.html) or use OpenJDK. Verify installation:
-   ```bash
-   java -version
-   ```
-
-3. **Install Allure Commandline**:  
-   Follow the [official Allure installation guide](https://docs.qameta.io/allure/#_installing_a_commandline) for your OS.  
-   Verify installation:
-   ```bash
-   allure --version
-   ```
-
----
-
-### **Project Setup**
-1. **Create and activate a virtual environment** (recommended):
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # Linux/Mac
-   venv\Scripts\activate     # Windows
-   ```
-
-2. **Install dependencies** from `requirements.txt`:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
----
-
-### **Running Tests**
-1. **Execute tests with Pytest** and generate Allure results:
-   ```bash
-   pytest tests/ --alluredir=reports
-   ```
-
-2. **View Allure Report** (auto-opens in browser):
-   ```bash
-   allure serve reports
-   ```
-
---- 
-
-## **FAQ**
-**Q: Why separate `SeleniumWrapper` and `BasePage`?**  
-A: To reuse Selenium methods in non-page classes (e.g., utilities).  
-
-**Q: How to add a new page?**  
-1. Create `pages/new_page.py`.  
-2. Define locators in the class or `locators/`.  
-3. Inherit `BasePage`.  
-
----
-
-## **Contributing**
-1. Fork the repo.  
-2. Add tests for new features.  
-3. Submit a PR with updates to `README.md`.  
-
---- 
-
-Test sites used - 
-
-https://the-internet.herokuapp.com
-https://demoqa.com
-
----
+MIT. See [LICENSE](LICENSE).

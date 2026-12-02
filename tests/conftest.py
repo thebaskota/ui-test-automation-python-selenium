@@ -7,6 +7,16 @@ from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--headless",
+        action="store_true",
+        default=False,
+        help="Run Chrome without opening a browser window.",
+    )
+
+
 @pytest.fixture(scope="session", autouse=True)
 def loading_configs():
     SettingsUpdaterLogger.log.info("Loading Configs, session level")
@@ -16,8 +26,9 @@ def loading_configs():
 
 
 @pytest.fixture
-def browser():
-    driver = WebDriverFactory("chrome").get_webdriver_instance()
+def browser(pytestconfig):
+    headless = pytestconfig.getoption("--headless")
+    driver = WebDriverFactory("chrome", is_headless=headless).get_webdriver_instance()
     try:
         yield driver
     finally:

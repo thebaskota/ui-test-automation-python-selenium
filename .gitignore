@@ -1,4 +1,5 @@
 # project specific
+/artifacts/
 /allure_reports
 .venv/
 **/allure_data/
