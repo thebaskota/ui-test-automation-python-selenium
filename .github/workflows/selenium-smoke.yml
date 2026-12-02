@@ -1,0 +1,48 @@
+name: Selenium smoke tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Record browser version
+        run: google-chrome --version
+
+      - name: Run smoke tests
+        run: >-
+          python -m pytest -m smoke --headless --strict-markers
+          --junitxml=artifacts/junit.xml
+          --alluredir=artifacts/allure-results
+
+      - name: Upload smoke test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: selenium-smoke-results
+          path: |
+            artifacts/junit.xml
+            artifacts/allure-results/
