@@ -65,8 +65,6 @@ class TestElementsPage:
         with allure.step('Verifying the inputs are correctly displayed'):
             self.status_tracker.assert_true(text_box_page.check_output(fullname, email, current_address, permanent_address), "Output Verification")
 
-            time.sleep(10)
-
         self.status_tracker.assert_final("test_login_with_valid_credentials")
 
     

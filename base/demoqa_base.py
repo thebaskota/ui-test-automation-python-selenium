@@ -1,3 +1,7 @@
+from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+
 from base.base_page import BasePage
 from pages.locators.sidebar_locators import SidebarLocators
 import testdata.ui_testdata as td
@@ -10,11 +14,22 @@ class DemoQABase(BasePage):
         super().__init__(driver)
         self.base_url = td.demoqa_test_data("base_url")
     
-    def _matches_page(self, locator, expected_title, expected_url):
-        element_present = self._check_element_present(locator)
-        title_matches = self._check_value("Page title", expected_title, self.get_title())
+    def _matches_page(self, locator, expected_url):
+        try:
+            WebDriverWait(self.driver, self.timeout).until(
+                EC.visibility_of_element_located(self.locator(locator))
+            )
+            element_visible = True
+        except TimeoutException:
+            element_visible = False
+            strategy, selector, description = locator
+            self.log.error(
+                "%s not visible: expected a visible element matching %s %r, "
+                "got no visible match within %s seconds",
+                description, strategy, selector, self.timeout,
+            )
         url_matches = self._check_value("Page URL", expected_url, self.get_current_url())
-        return element_present and title_matches and url_matches
+        return element_visible and url_matches
 
     def _check_element_present(self, locator):
         present = self.is_element_present(locator)

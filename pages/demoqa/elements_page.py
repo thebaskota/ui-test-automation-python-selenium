@@ -17,7 +17,6 @@ class ElementsPage(DemoQABase):
         super().__init__(driver)
         self.log = get_logger(self.__class__.__name__)  # Now logs as "LandingPage"
         self.url = f'{self.base_url}elements'
-        self.page_title = "DEMOQA"
     
     # --- Page Actions ---
     def open(self):
@@ -43,8 +42,8 @@ class ElementsPage(DemoQABase):
         return self
     
     def is_at(self):
-        """Check the Text Box menu, browser title, and URL."""
-        return self._matches_page(self.TEXT_BOX_MENU, self.page_title, self.url)
+        """Check the Elements URL and wait for the visible Text Box menu."""
+        return self._matches_page(self.TEXT_BOX_MENU, self.url)
     
     def _click_card(self, card_locator):
         """Shared click logic with wait"""

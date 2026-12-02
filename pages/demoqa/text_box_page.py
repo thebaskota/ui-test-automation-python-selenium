@@ -27,7 +27,6 @@ class TextBoxPage(DemoQABase):
         super().__init__(driver)
         self.log = get_logger(self.__class__.__name__)  # Now logs as "LandingPage"
         self.url = f'{self.base_url}text-box'
-        self.page_title = "DEMOQA"
     
     # --- Page Actions ---
     def open(self):
@@ -53,8 +52,8 @@ class TextBoxPage(DemoQABase):
         return self
     
     def is_at(self):
-        """Check the Text Box heading, browser title, and URL."""
-        return self._matches_page(self.TEXT_BOX_TITLE, self.page_title, self.url)
+        """Check the Text Box URL and wait for the visible Text Box heading."""
+        return self._matches_page(self.TEXT_BOX_TITLE, self.url)
     
     def submit_text(self, fullname: str, email:str, current_address: str, permanent_address: str):
         self.type(self.FULL_NAME, fullname)

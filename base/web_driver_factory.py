@@ -111,7 +111,8 @@ class WebDriverFactory:
                 options = self._get_chrome_options()
                 driver = webdriver.Chrome(service=service, options=options)
 
-            driver.maximize_window()
+            if not self.is_headless:
+                driver.maximize_window()
             return driver
 
         except Exception as e:

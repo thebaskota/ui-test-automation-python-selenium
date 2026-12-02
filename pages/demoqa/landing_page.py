@@ -8,7 +8,11 @@ class LandingPage(DemoQABase):
     
     # --- Locators (3-tuple format: strategy, value, description) ---
     HEADER_LINK = ("css", "div#app a[href='https://demoqa.com']", "Header Link")
-    CARD_ELEMENTS = ("xpath", "//h5[contains(text(), 'Elements')]", "Elements Card")
+    CARD_ELEMENTS = (
+        "xpath",
+        "//div[contains(@class, 'top-card')][.//h5[normalize-space()='Elements']]",
+        "Elements Card",
+    )
 
     def __init__(self, driver):
         """Initializes the LoginPage with the WebDriver and logger.
@@ -18,7 +22,6 @@ class LandingPage(DemoQABase):
         """
         super().__init__(driver)
         self.log = get_logger(self.__class__.__name__)  # Now logs as "LandingPage"
-        self.page_title = "DEMOQA"
     
     # --- Page Actions ---
     def open(self):
@@ -44,8 +47,8 @@ class LandingPage(DemoQABase):
         return self
     
     def is_at(self):
-        """Check the Elements card, browser title, and URL."""
-        return self._matches_page(self.CARD_ELEMENTS, self.page_title, self.base_url)
+        """Check the landing URL and wait for the visible Elements card."""
+        return self._matches_page(self.CARD_ELEMENTS, self.base_url)
     
     def _click_card(self, card_locator):
         """Shared click logic with explicit wait, can be modified later"""

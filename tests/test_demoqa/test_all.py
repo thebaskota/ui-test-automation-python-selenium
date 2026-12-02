@@ -37,14 +37,12 @@ class TestALL:
         self.log.info("::: test_check_box")
         landing_page = LandingPage(self.driver)
         self.driver.get("https://demoqa.com/checkbox")
-        home = ("css", "label[for='tree-node-home'] svg", "Home Check Box")
+        home = ("css", "[role='checkbox'][aria-label='Select Home']", "Home Check Box")
         home_ele = landing_page.explicitly_wait(home)
         self.log.info(f"{home_ele.get_attribute("class")}")
         home_ele.click()
         home_ele = landing_page.explicitly_wait(home)
         self.log.info(f"{home_ele.get_attribute("class")}")
-
-        time.sleep(10)
 
         self.status_tracker.assert_final("test_login_with_valid_credentials")
 
@@ -68,8 +66,6 @@ class TestALL:
         no_ele.click()
         no_ele = landing_page.explicitly_wait(no)
         self.log.info(f"{no_ele.get_attribute("class")}")
-
-        time.sleep(10)
 
         self.status_tracker.assert_final("test_login_with_valid_credentials")
     
