@@ -55,6 +55,10 @@ To view the Allure results as an HTML report, run the command below with the opt
 allure serve artifacts/allure-results
 ```
 
+## GitHub Actions
+
+The smoke workflow runs the two DemoQA checks in headless Chrome on pull requests targeting `main` and on pushes to `main`. The run summary provides a `selenium-smoke-results` artifact with JUnit XML and Allure results, including when a test fails. [Workflow](.github/workflows/selenium-smoke.yml)
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
